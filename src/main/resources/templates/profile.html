@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile</title>
+</head>
+<body>
+
+<h2>Profile</h2>
+<div id="profile"></div>
+
+<script>
+    async function load() {
+        const res = await fetch("/user/profile", {
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        });
+
+        const p = await res.json();
+        profile.innerHTML = `
+            <p>Username: ${p.username}</p>
+            <p>Email: ${p.email}</p>
+        `;
+    }
+    load();
+</script>
+
+</body>
+</html>

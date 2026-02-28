@@ -1,35 +1,31 @@
 package com.Project.ShareByte.controllers;
 
-import com.Project.ShareByte.models.User;
+import com.Project.ShareByte.DTOS.UserProfileDTO;
 import com.Project.ShareByte.services.UserProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.HashMap;
-import java.util.Map;
-
 
 @RestController
 @RequestMapping("/user")
 public class UserProfileController {
+
     @Autowired
-    UserProfileService userProfileService;
+    private UserProfileService userProfileService;
 
     @GetMapping("/profile")
-    public ResponseEntity<?> getUserProfile(@RequestHeader("Authorization") String header) {
-        String token = header.substring(7);
-        User user = userProfileService.getLoggedInUser(token);
+    public ResponseEntity<UserProfileDTO> getUserProfile() {
 
-        Map<String, Object> profile = new HashMap<>();
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
 
-        profile.put("username", user.getUsername());
-        profile.put("deliveredCount", user.getDeliveredCount());
-        profile.put("takenCount", user.getTakenCount());
-        profile.put("createdAt", user.getCreatedAt());
-        return ResponseEntity.ok(profile);
+        return ResponseEntity.ok(
+                userProfileService.getProfile(username)
+        );
     }
 }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delivery</title>
+</head>
+<body>
+
+<h2>Delivery</h2>
+
+<input id="requestId" placeholder="Request ID">
+<button onclick="deliver()">Mark Delivered</button>
+
+<script>
+    async function deliver() {
+        await fetch(`/delivery/mark-delivered/${requestId.value}`, {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        });
+        alert("Delivered");
+    }
+</script>
+
+</body>
+</html>

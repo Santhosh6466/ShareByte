@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Foods</title>
+</head>
+<body>
+
+<h2>My Foods</h2>
+<div id="list"></div>
+
+<script>
+    async function load() {
+        const res = await fetch("/food/my", {
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        });
+
+        const foods = await res.json();
+        foods.forEach(f => {
+            list.innerHTML += `
+                <div>
+                    <h4>${f.foodName}</h4>
+                    <p>Status: ${f.available ? "Available" : "Not available"}</p>
+                </div>
+            `;
+        });
+    }
+    load();
+</script>
+
+</body>
+</html>

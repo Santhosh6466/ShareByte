@@ -1,6 +1,8 @@
 package com.Project.ShareByte.services;
 
 import com.Project.ShareByte.Repo.UserRepository;
+import com.Project.ShareByte.enums.UserRole;
+import com.Project.ShareByte.exceptions.BadRequestException;
 import com.Project.ShareByte.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,13 +18,12 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
 
     public User register(User user) {
+
         if (userRepo.existsByUsername(user.getUsername())) {
-            throw new RuntimeException("Username already exists!");
+            throw new BadRequestException("Username already exists!");
         }
 
-        user.setRole("ROLE_USER");
-
-        // encode password
+        user.setRole(UserRole.ROLE_USER);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         return userRepo.save(user);

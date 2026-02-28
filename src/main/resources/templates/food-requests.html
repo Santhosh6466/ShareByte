@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Requests</title>
+</head>
+<body>
+
+<h2>Food Requests</h2>
+<div id="requests"></div>
+
+<script>
+    async function load() {
+        const res = await fetch("/food-request/incoming", {
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        });
+
+        const data = await res.json();
+        data.forEach(r => {
+            requests.innerHTML += `
+                <div>
+                    <p>Food: ${r.food.foodName}</p>
+                    <button onclick="accept(${r.id})">Accept</button>
+                </div>
+            `;
+        });
+    }
+
+    async function accept(id) {
+        await fetch(`/food-request/accept/${id}`, {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        });
+        alert("Accepted");
+        location.reload();
+    }
+
+    load();
+</script>
+
+</body>
+</html>

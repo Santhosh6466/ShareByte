@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -17,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Autowired
@@ -48,18 +50,36 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(request -> request
-                        .requestMatchers("/auth/register").permitAll()
-                        .requestMatchers("/auth/login").permitAll()
+                .cors(cors -> {})
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .authorizeHttpRequests(auth -> auth
+
+                        // 🔓 PUBLIC ENDPOINTS
+                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/uploads/**").permitAll()   // 🔥 images
+                        .requestMatchers("/images/**").permitAll()
+                        .requestMatchers("/css/**").permitAll()
+                        .requestMatchers("/js/**").permitAll()
+
+                        .requestMatchers(
+                                "/login",
+                                "/dashboard",
+                                "/add-food",
+                                "/my-foods",
+                                "/nearby-food",
+                                "/food-requests",
+                                "/delivery",
+                                "/profile"
+                        ).permitAll()
+
+                        // 🔐 PROTECTED API
+                        .requestMatchers("/food/**").authenticated()
                         .requestMatchers("/user/**").authenticated()
 
                         .anyRequest().authenticated()
                 )
-                // 🔥 AFTER OAuth2 login, enable stateless sessions for JWT APIs
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
-
                 .authenticationProvider(authenticationProvider())
                 .formLogin(form -> form.disable());
 
@@ -67,6 +87,4 @@ public class SecurityConfig {
 
         return http.build();
     }
-
-
 }

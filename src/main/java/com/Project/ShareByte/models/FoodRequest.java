@@ -1,15 +1,17 @@
 package com.Project.ShareByte.models;
 
+import com.Project.ShareByte.enums.FoodRequestStatus;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
-public class RequestFood {
+@Document(collection = "FoodRequests")
+public class FoodRequest {
     @Id
     private String id;
     private String foodId;
     private String requestedBy; // Username of person requesting
-    private String ownerName;   // Owner of the food (who uploaded it)
-    private boolean accepted = false;  // To approve later
-    private boolean delivered = false; // When completed
+    private String uploadedBy;   // Owner of the food (who uploaded it)
+    private FoodRequestStatus status = FoodRequestStatus.PENDING;
 }

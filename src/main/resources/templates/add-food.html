@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Food</title>
+</head>
+<body>
+
+<h2>Add Food</h2>
+
+<form id="foodForm">
+    <input id="foodName" placeholder="Food name"><br><br>
+    <input id="location" placeholder="Location"><br><br>
+    <input id="quantity" type="number" placeholder="Quantity"><br><br>
+    <input id="latitude" placeholder="Latitude"><br><br>
+    <input id="longitude" placeholder="Longitude"><br><br>
+    <input id="expiryDate" type="date"><br><br>
+    <textarea id="description" placeholder="Description"></textarea><br><br>
+    <input id="image" type="file"><br><br>
+    <button>Add</button>
+</form>
+
+<script>
+    foodForm.addEventListener("submit", async e => {
+        e.preventDefault();
+
+        const food = {
+            foodName: foodName.value,
+            location: location.value,
+            quantity: quantity.value,
+            latitude: latitude.value,
+            longitude: longitude.value,
+            expiryDate: expiryDate.value,
+            description: description.value
+        };
+
+        const fd = new FormData();
+        fd.append("food", JSON.stringify(food));
+        fd.append("image", image.files[0]);
+
+        await fetch("/food/add", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            },
+            body: fd
+        });
+
+        alert("Food added");
+        window.location.href = "/dashboard";
+    });
+</script>
+
+</body>
+</html>

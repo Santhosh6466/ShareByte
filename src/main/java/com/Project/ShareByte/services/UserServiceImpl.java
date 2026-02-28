@@ -18,21 +18,19 @@ public class UserServiceImpl implements UserDetailsService {
     @Autowired
     private UserRepository userRepository;
 
+    // 🔥 LOGIN USING USERNAME ONLY
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 
-        // ❗ fetch user
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
-        // ❗ get role value (required)
-        String role = user.getRole();
-
-        // ❗ return Spring Security User object
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
                 user.getPassword(),
-                Collections.singletonList(new SimpleGrantedAuthority(role))
+                Collections.singletonList(
+                        new SimpleGrantedAuthority(user.getRole().name())
+                )
         );
     }
 }
